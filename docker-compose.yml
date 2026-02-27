@@ -1,0 +1,29 @@
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: 4000
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      SC_CLIENT_ID: ${SC_CLIENT_ID:-}
+      SC_CLIENT_SECRET: ${SC_CLIENT_SECRET:-}
+      CAPSOLVER_API_KEY: ${CAPSOLVER_API_KEY:-}
+    volumes:
+      # Persist the Chrome profile (cookies, DataDome trust) across restarts
+      - chrome-profile:/root/.sc-upload-chrome
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:4000}
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  chrome-profile:
